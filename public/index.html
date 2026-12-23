@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Vở Nói</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Nghe tài liệu bằng giọng đọc tự nhiên, tóm tắt, thi thử và hỏi trợ lý học tập riêng.">
+<meta name="author" content="Vizt OT2D25">
+<meta name="theme-color" content="#3a2a8c">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
+<link rel="stylesheet" href="/vendor/font/400.css">
+<link rel="stylesheet" href="/vendor/font/600.css">
+<link rel="stylesheet" href="/vendor/font/700.css">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-read" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5zM14 4v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
+  <symbol id="i-sum" viewBox="0 0 24 24"><path d="M4 6h16M4 11h10M4 16h13M4 21h6M18 9l2 2-2 2"/></symbol>
+  <symbol id="i-exam" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6.5h8M12 12.5h8M12 18.5h8"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="fill" d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path class="fill" d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path class="fill" d="M19 5v14L8 12zM5 5h2v14H5z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path class="fill" d="M5 5v14l11-7zM17 5h2v14h-2z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path class="fill" d="M6 6h12v12H6z"/></symbol>
+</svg>
+
+<nav aria-label="Chức năng">
+  <strong class="brand">Vở Nói</strong>
+  <a href="#doc"><svg class="icon"><use href="#i-read"/></svg>Đọc</a>
+  <a href="#tailieu"><svg class="icon"><use href="#i-docs"/></svg>Tài liệu</a>
+  <a href="#tomtat"><svg class="icon"><use href="#i-sum"/></svg>Tóm tắt</a>
+  <a href="#thi"><svg class="icon"><use href="#i-exam"/></svg>Thi thử</a>
+  <a href="#troly"><svg class="icon"><use href="#i-chat"/></svg>Trợ lý</a>
+  <small class="credit">Người tạo: Vizt OT2D25</small>
+</nav>
+
+<main>
+  <p id="ai-off" class="notice" hidden>Phần AI đang tắt vì máy chủ chưa có khóa API. Bạn vẫn nghe và lưu tài liệu bình thường.</p>
+
+  <section id="doc" aria-labelledby="h-doc">
+    <header class="top">
+      <h1 id="h-doc">Đọc thành tiếng</h1>
+      <div class="row">
+        <label class="btn">Mở file<input type="file" id="read-file" class="vh"></label>
+        <select id="read-doc" aria-label="Mở tài liệu đã lưu"></select>
+      </div>
+    </header>
+    <div class="reader">
+      <div class="paper">
+        <textarea id="read-text" aria-label="Văn bản cần đọc" placeholder="Gõ hoặc dán văn bản vào đây rồi bấm Nghe"></textarea>
+        <div id="read-view" lang="vi" hidden></div>
+        <div class="paper-foot">
+          <button type="button" id="read-mic" class="btn"><svg class="icon"><use href="#i-mic"/></svg><span>Nói để gõ</span></button>
+          <button type="button" id="read-edit" class="btn" hidden>Sửa văn bản</button>
+          <button type="button" id="read-clear" class="btn">Xóa hết</button>
+          <span id="read-count" class="muted"></span>
+        </div>
+      </div>
+      <div class="panel">
+        <label for="voice">Giọng đọc</label>
+        <select id="voice"></select>
+        <label for="rate">Tốc độ <output id="rate-out"></output></label>
+        <input type="range" id="rate" min="0.5" max="2" step="0.1">
+        <label for="pitch">Cao độ <output id="pitch-out"></output></label>
+        <input type="range" id="pitch" min="-30" max="30" step="5">
+        <button type="button" id="read-play" class="btn primary big">Nghe</button>
+        <button type="button" id="read-mp3" class="btn">Tải file MP3</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tailieu" aria-labelledby="h-tailieu" hidden>
+    <header class="top"><h1 id="h-tailieu">Tài liệu của bạn</h1></header>
+    <div class="adders">
+      <label class="drop" id="doc-drop">
+        <b>Tải file lên</b>
+        <span>PDF, DOC, DOCX, PPTX, TXT hoặc ảnh chụp, tối đa 20 MB</span>
+        <input type="file" id="doc-file" class="vh" multiple>
+      </label>
+      <form id="yt-form">
+        <label for="yt-url">Link video YouTube</label>
+        <input id="yt-url" type="url" placeholder="https://www.youtube.com/watch?v=…" required>
+        <button class="btn">Lấy lời thoại</button>
+      </form>
+      <details id="paste-box">
+        <summary>Dán văn bản</summary>
+        <form id="paste-form">
+          <label for="paste-title">Tên tài liệu</label>
+          <input id="paste-title" required maxlength="150">
+          <label for="paste-text">Nội dung</label>
+          <textarea id="paste-text" rows="5" required></textarea>
+          <button class="btn">Lưu tài liệu</button>
+        </form>
+      </details>
+    </div>
+    <p id="doc-status" role="status" class="muted"></p>
+    <ul id="doc-list" class="list"></ul>
+    <h2>Kỹ năng trợ lý đã học</h2>
+    <ul id="skill-list" class="list"></ul>
+    <p class="muted">Tài liệu, kỹ năng và bài thi được lưu trong trình duyệt này. Xóa dữ liệu trình duyệt sẽ làm mất chúng.</p>
+  </section>
+
+  <section id="tomtat" aria-labelledby="h-tomtat" hidden>
+    <header class="top"><h1 id="h-tomtat">Tóm tắt tài liệu</h1></header>
+    <form id="sum-form" class="bar">
+      <div><label for="sum-doc">Tài liệu</label><select id="sum-doc" required></select></div>
+      <div><label for="sum-mode">Kiểu</label>
+        <select id="sum-mode"><option value="key">Ý chính</option><option value="outline">Đề cương ôn tập</option><option value="qa">Hỏi – đáp để tự ôn</option></select></div>
+      <div><label for="sum-length">Độ dài</label>
+        <select id="sum-length"><option value="short">Ngắn</option><option value="medium" selected>Vừa</option><option value="long">Chi tiết</option></select></div>
+      <button class="btn primary">Tóm tắt</button>
+    </form>
+    <div class="paper out" id="sum-paper">
+      <div id="sum-out" class="md"><p class="muted">Chọn một tài liệu rồi bấm Tóm tắt. Kết quả hiện ở đây, bạn có thể nghe hoặc lưu lại.</p></div>
+      <div class="paper-foot" id="sum-actions" hidden>
+        <button type="button" class="btn" id="sum-listen">Nghe</button>
+        <button type="button" class="btn" id="sum-copy">Sao chép</button>
+        <button type="button" class="btn" id="sum-save">Lưu vào tài liệu</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="thi" aria-labelledby="h-thi" hidden>
+    <div id="exam-home">
+      <header class="top"><h1 id="h-thi">Thi thử</h1></header>
+      <form id="exam-form">
+        <fieldset class="seg">
+          <legend class="vh">Nguồn đề</legend>
+          <label><input type="radio" name="exam-source" value="files" checked><span>Từ đề và đáp án của tôi</span></label>
+          <label><input type="radio" name="exam-source" value="docs"><span>Soạn từ tài liệu</span></label>
+        </fieldset>
+        <div id="exam-files">
+          <div class="slots">
+            <label class="drop" id="slot-exam"><b>File đề gốc</b><span></span><input type="file" id="exam-file" class="vh"></label>
+            <label class="drop" id="slot-answers"><b>File đáp án</b><span></span><input type="file" id="answer-file" class="vh"></label>
+          </div>
+          <label for="exam-mode">Cách tạo đề</label>
+          <select id="exam-mode"><option value="original">Giữ nguyên đề gốc</option><option value="similar">Đề mới tương tự, đổi số liệu và cách hỏi</option></select>
+        </div>
+        <div id="exam-docs" class="bar" hidden>
+          <div><label for="exam-doc">Tài liệu</label><select id="exam-doc"></select></div>
+          <div><label for="exam-count">Số câu</label><input id="exam-count" type="number" min="1" max="50" value="10"></div>
+          <div><label for="exam-level">Độ khó</label><select id="exam-level"><option value="easy">Dễ</option><option value="medium" selected>Trung bình</option><option value="hard">Khó</option></select></div>
+        </div>
+        <button class="btn primary">Tạo đề</button>
+      </form>
+      <h2>Đề đã tạo</h2>
+      <ul id="exam-list" class="list"></ul>
+    </div>
+    <div id="exam-run" hidden></div>
+  </section>
+
+  <section id="troly" aria-labelledby="h-troly" hidden>
+    <header class="top">
+      <h1 id="h-troly">Trợ lý riêng</h1>
+      <button type="button" class="btn" id="chat-new">Trò chuyện mới</button>
+    </header>
+    <details id="know">
+      <summary></summary>
+      <div id="know-list"></div>
+    </details>
+    <div id="chat-log" aria-live="polite"></div>
+    <form id="chat-form">
+      <button type="button" class="btn round" id="chat-mic" aria-label="Nói để gõ"><svg class="icon"><use href="#i-mic"/></svg></button>
+      <textarea id="chat-text" rows="1" aria-label="Câu hỏi" placeholder="Hỏi về bài học của bạn"></textarea>
+      <button class="btn primary round" id="chat-send" aria-label="Gửi"><svg class="icon"><use href="#i-up"/></svg></button>
+    </form>
+  </section>
+  <footer class="credit">Người tạo: Vizt OT2D25</footer>
+</main>
+
+<aside id="player" aria-label="Trình phát" hidden>
+  <button type="button" class="btn round" id="p-prev" aria-label="Câu trước"><svg class="icon"><use href="#i-prev"/></svg></button>
+  <button type="button" class="btn round primary" id="p-toggle" aria-label="Phát"></button>
+  <button type="button" class="btn round" id="p-next" aria-label="Câu sau"><svg class="icon"><use href="#i-next"/></svg></button>
+  <div class="p-info"><span id="p-title"></span><input type="range" id="p-seek" min="0" value="0" aria-label="Vị trí đọc"></div>
+</aside>
+<div id="toast" role="alert"></div>
+</body>
+</html>
