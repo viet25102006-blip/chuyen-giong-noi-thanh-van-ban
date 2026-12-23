@@ -37,7 +37,7 @@ Mở <http://localhost:3000>.
 
 ## Dùng trên điện thoại
 
-- **Cùng Wi-Fi:** đặt `APP_PASSWORD`, chạy lại, rồi mở `http://<địa chỉ IP của máy tính>:3000`. Khi trình duyệt hỏi, tên người dùng gõ gì cũng được. Kiểu này không dùng được “Nói để gõ”, vì trình duyệt chỉ cho dùng micro qua https.
+- **Cùng Wi-Fi:** đặt `APP_PASSWORD`, chạy lại, rồi mở `http://<địa chỉ IP của máy tính>:3000`. Khi trình duyệt hỏi, tên người dùng gõ gì cũng được, trừ khi bạn đặt `APP_USER`. Kiểu này không dùng được “Nói để gõ”, vì trình duyệt chỉ cho dùng micro qua https.
 - **Mọi nơi:** đưa lên một dịch vụ chạy Node.js có https (Render, Railway…). Lệnh cài `npm install`, lệnh chạy `npm start`, khai báo hai biến ở trên. Luôn đặt mật khẩu để người lạ không tiêu tiền API của bạn.
 
 ## Cần biết

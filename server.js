@@ -9,7 +9,7 @@ import { synthesize, VOICES } from "./lib/tts.js";
 const at = (p) => fileURLToPath(new URL(p, import.meta.url));
 const OCR_TYPES = ["application/pdf", "image/jpeg"];
 
-export function createApp({ password = process.env.APP_PASSWORD } = {}) {
+export function createApp({ password = process.env.APP_PASSWORD, user = process.env.APP_USER } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.use((req, res, next) => {
@@ -24,11 +24,14 @@ export function createApp({ password = process.env.APP_PASSWORD } = {}) {
 
   if (password) {
     const hash = (s) => createHash("sha256").update(s).digest();
+    const same = (a, b) => timingSafeEqual(hash(a), hash(b));
+    const name = (s) => s.normalize("NFC").trim().toLowerCase(); // bàn phím điện thoại hay tự viết hoa
     app.use((req, res, next) => {
       const [scheme, value = ""] = (req.headers.authorization ?? "").split(" ");
       const given = Buffer.from(value, "base64").toString();
-      const pass = given.slice(given.indexOf(":") + 1);
-      if (scheme.toLowerCase() === "basic" && timingSafeEqual(hash(pass), hash(password))) return next();
+      const colon = given.indexOf(":");
+      const userOk = !user || same(name(given.slice(0, colon)), name(user));
+      if (scheme.toLowerCase() === "basic" && same(given.slice(colon + 1), password) && userOk) return next();
       res.set("WWW-Authenticate", 'Basic realm="Vo Noi", charset="UTF-8"').status(401).send("Cần mật khẩu.");
     });
   }

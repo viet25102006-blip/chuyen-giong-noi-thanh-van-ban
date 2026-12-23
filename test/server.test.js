@@ -117,6 +117,15 @@ test("mật khẩu chặn cả trang và API", async () => {
   s.close();
 });
 
+test("tên đăng nhập, nếu đặt, phải đúng", async () => {
+  const s = await listen(createApp({ password: "mk", user: "Bạn A" }));
+  const status = async (u, p) => (await fetch(`http://127.0.0.1:${s.address().port}/api/status`, { headers: { Authorization: "Basic " + Buffer.from(`${u}:${p}`).toString("base64") } })).status;
+  assert.equal(await status("bạn a ", "mk"), 200);
+  assert.equal(await status("khác", "mk"), 401);
+  assert.equal(await status("Bạn A", "sai"), 401);
+  s.close();
+});
+
 test("API từ chối kiểu dữ liệu mà trang web khác có thể gửi lén", async () => {
   const res = await fetch(`${base}/api/chat`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: '{"messages":[]}' });
   assert.equal(res.status, 400);
