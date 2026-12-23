@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { startMock } from "./mock-anthropic.js";
 import { createApp } from "../server.js";
-import { youtubeId } from "../lib/extract.js";
+import { unxml, youtubeId } from "../lib/extract.js";
 import { escapeXml } from "../lib/tts.js";
 
 let mock, server, base, reply;
@@ -46,6 +46,7 @@ test("PDF scan được báo cần nhận dạng chữ; file hỏng và file l�
 });
 
 test("link YouTube", () => {
+  assert.equal(unxml("We&#39;re &amp; &quot;b&quot;"), "We're & \"b\"");
   for (const u of ["https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3", "https://youtu.be/dQw4w9WgXcQ?si=x", "m.youtube.com/shorts/dQw4w9WgXcQ", "https://www.youtube.com/watch?list=a&v=dQw4w9WgXcQ"])
     assert.equal(youtubeId(u), "dQw4w9WgXcQ");
   for (const u of ["https://evil.com/watch?v=dQw4w9WgXcQ", "abc", undefined, "https://youtu.be/short"]) assert.throws(() => youtubeId(u));
